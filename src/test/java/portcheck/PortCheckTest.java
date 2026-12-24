@@ -10,6 +10,7 @@ public final class PortCheckTest {
 
     public static void main(String[] args) throws Exception {
         testInvalidPort();
+        testInvalidArguments();
         testConnectsToListeningLocalPort();
         System.out.println("PortCheck tests passed.");
     }
@@ -17,6 +18,15 @@ public final class PortCheckTest {
     private static void testInvalidPort() {
         int result = PortCheck.run(new String[] {"localhost", "70000"});
         assert result == 2 : "invalid port should return exit code 2";
+    }
+
+    private static void testInvalidArguments() {
+        assert PortCheck.run(new String[] {}) == 2;
+        assert PortCheck.run(new String[] {"", "80"}) == 2;
+        assert PortCheck.run(new String[] {"localhost", "abc"}) == 2;
+        assert PortCheck.run(new String[] {"localhost", "80", "0"}) == 2;
+        assert PortCheck.run(new String[] {"localhost", "80", "60001"}) == 2;
+        assert PortCheck.run(new String[] {"--help"}) == 0;
     }
 
     private static void testConnectsToListeningLocalPort() throws Exception {

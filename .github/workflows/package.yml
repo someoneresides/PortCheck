@@ -1,0 +1,28 @@
+name: Package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build installer and source ZIP
+        run: python packaging/package.py
+      - name: Test installer
+        run: python packaging/verify.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PortCheck-windows
+          path: dist/*.zip
+          if-no-files-found: error
